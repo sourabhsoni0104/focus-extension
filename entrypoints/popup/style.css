@@ -1,10 +1,11 @@
 body { width: 380px; min-height: 480px; }
 
-/* The timer: a tomato field that drains from right to left. */
-.hero { position: relative; background: var(--tomato-deep); color: #fff; padding: 12px 18px 18px; overflow: hidden; }
-.hero.break { background: var(--leaf-deep); }
-.hero .fill { position: absolute; inset: 0; background: var(--tomato); transform-origin: left; transition: transform 1s linear; }
-.hero.break .fill { background: var(--leaf); }
+/* The timer: warm liquid that drains from right to left, and turns green for breaks. */
+@keyframes flow { to { background-position: 100% 60%, 0 30%, 100% 50%; } }
+.hero { position: relative; background: #7c1a26; color: #fff; padding: 14px 18px 20px; margin: 10px 10px 0; border-radius: 30px; box-shadow: var(--shade); overflow: hidden; }
+.hero.break { background: #0f4a38; }
+.hero .fill { position: absolute; inset: 0; background: radial-gradient(60% 90% at 20% 10%, #c8541e, transparent), radial-gradient(60% 90% at 85% 90%, #8e2070, transparent), linear-gradient(120deg, #bf3320, #c0284a); background-size: 190% 190%; animation: flow 11s ease-in-out infinite alternate; transform-origin: left; transition: transform 1s linear; -webkit-mask: linear-gradient(90deg, #000 84%, transparent); mask: linear-gradient(90deg, #000 84%, transparent); }
+.hero.break .fill { background-image: radial-gradient(60% 90% at 20% 10%, #2f7f3a, transparent), radial-gradient(60% 90% at 85% 90%, #0d6470, transparent), linear-gradient(120deg, #1c7048, #146a60); }
 .hero > :not(.fill) { position: relative; }
 .hero :focus-visible { outline-color: #fff; }
 .hero .top { display: flex; align-items: center; gap: 10px; }
@@ -27,14 +28,14 @@ body { width: 380px; min-height: 480px; }
 .hero .btn.primary { background: #fff; color: #241815; flex: 1; font-size: 18px; font-weight: 700; }
 .hero .btn.primary:hover { background: #ffe5df; }
 
-nav { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surface); }
-nav button { border: 0; background: transparent; min-height: 44px; cursor: pointer; color: var(--muted); font-weight: 600; }
+nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; background: var(--surface); margin: 10px 10px 0; padding: 4px; border-radius: 26px; }
+nav button { border: 0; background: transparent; min-height: 42px; border-radius: 22px; cursor: pointer; color: var(--muted); font-weight: 600; transition: background .3s, color .3s; }
 nav button:hover { color: var(--text); }
-nav button[aria-selected='true'] { background: var(--bg); color: var(--text); font-weight: 700; }
+nav button[aria-selected='true'] { background: var(--bg); color: var(--text); font-weight: 700; box-shadow: var(--shade); }
 main { padding: 14px 18px 8px; }
 section h2 { font-size: 18px; margin: 20px 0 4px; font-weight: 700; }
 section h2:first-child { margin-top: 0; }
-.reason { margin: 0 0 14px; padding: 9px 12px; background: var(--surface); border-radius: 8px; font-weight: 600; }
+.reason { margin: 0 0 14px; padding: 9px 12px; background: var(--surface); border-radius: 20px; font-weight: 600; }
 .presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 6px 0 4px; }
 .presets .btn { padding: 6px 4px; }
 .now .title { font-weight: 700; font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -51,7 +52,7 @@ section h2:first-child { margin-top: 0; }
 .durations input[type='number'] { width: 66px; }
 .note { margin: 8px 0 0; font-size: 13.5px; color: var(--muted); }
 .st-total { font-size: 40px; font-weight: 700; line-height: 1; }
-.here { background: var(--surface); margin: 0 -18px 16px; padding: 12px 18px; }
+.here { background: var(--surface); margin: 0 -8px 16px; padding: 14px 18px; border-radius: 24px; }
 .here .row { padding: 0; }
 .here strong { overflow: hidden; text-overflow: ellipsis; }
 .here select { max-width: 170px; }

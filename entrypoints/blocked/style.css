@@ -1,12 +1,13 @@
-body { background: var(--tomato); color: #fff; }
+@keyframes flow { to { background-position: 100% 60%, 0 30%, 60% 100%, 100% 50%; } }
+body { background: radial-gradient(50% 70% at 15% 10%, #c8541e, transparent), radial-gradient(55% 75% at 90% 90%, #6d2a86, transparent), radial-gradient(45% 55% at 75% 15%, #b02a62, transparent), linear-gradient(120deg, #bf3320, #a8244e); background-size: 180% 180%; animation: flow 16s ease-in-out infinite alternate; color: #fff; }
 main { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 6vh 8vw; }
 h1 { font-size: clamp(44px, 9vw, 124px); line-height: .95; font-weight: 800; margin: 0 0 22px; overflow-wrap: anywhere; max-width: 12ch; }
 p { font-size: clamp(18px, 2vw, 25px); margin: 0 0 34px; max-width: 36ch; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; }
-.btn { min-height: 52px; font-size: 18px; padding: 8px 22px; background: var(--tomato-deep); color: #fff; }
+.btn { min-height: 56px; border-radius: 28px; font-size: 18px; padding: 8px 28px; background: rgb(50 5 20 / .4); color: #fff; }
 .btn:hover { background: #7d1a0b; }
 .btn:disabled { opacity: 1; }
 .btn.primary { background: #fff; color: #241815; }
 .btn.primary:hover { background: #ffe5df; }
 :focus-visible { outline-color: #fff; }
-body.open { background: var(--leaf); }
+body.open { background-image: radial-gradient(50% 70% at 15% 10%, #2f7f3a, transparent), radial-gradient(55% 75% at 90% 90%, #135a78, transparent), radial-gradient(45% 55% at 75% 15%, #1a7a66, transparent), linear-gradient(120deg, #1c7048, #146a60); }
