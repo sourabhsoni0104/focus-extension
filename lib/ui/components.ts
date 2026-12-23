@@ -2,6 +2,7 @@
 import { getPath, type Settings } from '../defaults';
 import { h } from '../dom';
 import { duration } from '../format';
+import { describeLimit, LIMIT_CHOICES, loosensSites, type SiteLimit } from '../site-limits';
 import type { StSummary } from '../types';
 
 export function toggle(checked: boolean, onChange: (v: boolean, input: HTMLInputElement) => void, label?: string): HTMLLabelElement {
@@ -30,6 +31,21 @@ export function segmented<T extends string>(options: [T, string][], value: T, on
   return wrap;
 }
 
+/** Picks a daily limit. `onChange` returns false when the change was refused. */
+export function limitSelect(value: number | null, label: string, onChange: (m: number) => Promise<boolean>): HTMLSelectElement {
+  const choices = value === null || LIMIT_CHOICES.includes(value) ? LIMIT_CHOICES : [...LIMIT_CHOICES, value];
+  const sel = h('select', { 'aria-label': label },
+    value === null ? h('option', { value: '' }, 'No limit') : null,
+    choices.map((m) => h('option', { value: String(m) }, describeLimit(m))),
+  );
+  const reset = () => (sel.value = value === null ? '' : String(value));
+  reset();
+  sel.addEventListener('change', async () => {
+    if (sel.value === '' || !(await onChange(Number(sel.value)))) reset();
+  });
+  return sel;
+}
+
 // --- Friction: changes that loosen focus need a countdown confirmation ---
 
 export function isLoosening(path: string, oldV: unknown, newV: unknown): boolean {
@@ -39,7 +55,7 @@ export function isLoosening(path: string, oldV: unknown, newV: unknown): boolean
   if (path.startsWith('focus.') && typeof oldV === 'boolean') return oldV && !newV;
   if (path === 'limits.scheduleEnabled' || path === 'limits.friction') return oldV === true && newV === false;
   if (path === 'limits.dailyMinutes') return newV === 0 || (typeof oldV === 'number' && typeof newV === 'number' && oldV > 0 && newV > oldV);
-  if (path === 'ads.enabled') return false;
+  if (path === 'limits.sites') return loosensSites(oldV as SiteLimit[], newV as SiteLimit[]);
   return false;
 }
 
@@ -57,7 +73,7 @@ export function confirmWithCountdown(title: string, body: string, seconds: numbe
       if (left <= 0) {
         clearInterval(timer);
         ok.disabled = false;
-        ok.textContent = 'Turn it off';
+        ok.textContent = 'Do it anyway';
       } else ok.textContent = `Wait ${left}s`;
     }, 1000);
     const done = (v: boolean) => {

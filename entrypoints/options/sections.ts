@@ -5,13 +5,16 @@ import { send } from '../../lib/messages';
 import { applyPatch, loadSettings, resetSettings, saveSettings } from '../../lib/settings';
 import { confirmWithCountdown } from '../../lib/ui/components';
 import type { Bound, Field, FormApi } from './form';
+import { focusReport } from './focus-report';
+import { siteLimits } from './site-limits';
 import { screentimeReport } from './screentime-report';
 
 export interface Section {
   id: string;
   title: string;
   intro?: string;
-  groups: { title?: string; fields: Field[] }[];
+  /** `keywords` help search find groups made of custom fields. */
+  groups: { title?: string; keywords?: string; fields: Field[] }[];
 }
 
 const SB_LABELS: Record<string, string> = {
@@ -62,7 +65,7 @@ const channelSpeedsField: Field = {
             },
           }, '×'),
         ),
-      ) : h('span', { class: 'faint' }, 'None yet. Set one from the popup while watching a video.'));
+      ) : h('span', { class: 'muted' }, 'None yet. Set one from the popup while watching a video.'));
     };
     draw(api.get());
     return {
@@ -158,7 +161,7 @@ export const SECTIONS: Section[] = [
     title: 'Focus',
     intro: 'Remove the parts of YouTube built to keep you watching.',
     groups: [
-      { title: 'Presets', fields: [presetsField] },
+      { title: 'Presets', keywords: 'deep focus balanced relaxed', fields: [presetsField] },
       {
         title: 'Shorts',
         fields: [
@@ -361,24 +364,26 @@ export const SECTIONS: Section[] = [
   {
     id: 'limits',
     title: 'Limits & schedule',
+    intro: 'Give any website a daily limit, and set the hours when only calm YouTube is available.',
     groups: [
+      { title: 'Limits for websites', keywords: 'block site website instagram reddit limit daily close', fields: [{ kind: 'custom', render: (api) => siteLimits(api) }] },
       {
         title: 'Focus hours',
         fields: [
-          { kind: 'toggle', path: 'limits.scheduleEnabled', label: 'Deep Focus on a schedule', hint: 'Shorts, recommendations and comments hidden; home feed curated or hidden' },
+          { kind: 'toggle', path: 'limits.scheduleEnabled', label: 'Deep Focus on a schedule', hint: 'Hides Shorts, recommendations and comments, and closes the websites listed above' },
           { kind: 'days', path: 'limits.scheduleDays', label: 'Days' },
           { kind: 'time', path: 'limits.scheduleStart', label: 'From' },
           { kind: 'time', path: 'limits.scheduleEnd', label: 'Until' },
         ],
       },
       {
-        title: 'Daily limit',
-        fields: [{ kind: 'number', path: 'limits.dailyMinutes', label: 'YouTube per day', min: 0, max: 1440, step: 5, suffix: 'min', hint: '0 = no limit. A full-screen reminder appears when you reach it.' }],
+        title: 'YouTube reminder',
+        fields: [{ kind: 'number', path: 'limits.dailyMinutes', label: 'Remind me after', min: 0, max: 1440, step: 5, suffix: 'min', hint: 'Minutes of YouTube in one day. 0 = off. A full-screen reminder appears when you reach it.' }],
       },
       {
-        title: 'Friction',
+        title: 'Second thoughts',
         fields: [
-          { kind: 'toggle', path: 'limits.friction', label: 'Make me wait before loosening focus settings' },
+          { kind: 'toggle', path: 'limits.friction', label: 'Make me wait before I loosen a rule', hint: 'Also applies to "Open for 5 minutes" on a closed site' },
           { kind: 'number', path: 'limits.frictionSeconds', label: 'Wait for', min: 5, max: 300, suffix: 's' },
         ],
       },
@@ -386,9 +391,11 @@ export const SECTIONS: Section[] = [
   },
   {
     id: 'pomodoro',
-    title: 'Pomodoro',
+    title: 'Focus timer',
     groups: [
+      { title: 'Your focus time', keywords: 'history streak calendar pomodoro', fields: [{ kind: 'custom', render: () => focusReport() }] },
       {
+        title: 'Timer',
         fields: [
           { kind: 'number', path: 'pomodoro.work', label: 'Focus session', min: 1, max: 180, suffix: 'min' },
           { kind: 'number', path: 'pomodoro.short', label: 'Short break', min: 1, max: 60, suffix: 'min' },
@@ -406,7 +413,7 @@ export const SECTIONS: Section[] = [
     id: 'screentime',
     title: 'Screen time',
     groups: [
-      { fields: [reportField] },
+      { keywords: 'report chart top sites clear data', fields: [reportField] },
       {
         title: 'Tracking',
         fields: [
@@ -418,6 +425,6 @@ export const SECTIONS: Section[] = [
       },
     ],
   },
-  { id: 'api', title: 'YouTube API', groups: [{ fields: [apiKeyField, { kind: 'text', path: 'api.region', label: 'Region for category names', placeholder: 'IN' }] }] },
-  { id: 'backup', title: 'Backup', groups: [{ fields: [backupField] }] },
+  { id: 'api', title: 'YouTube API', groups: [{ keywords: 'api key google data', fields: [apiKeyField, { kind: 'text', path: 'api.region', label: 'Region for category names', placeholder: 'IN' }] }] },
+  { id: 'backup', title: 'Backup', groups: [{ keywords: 'export import reset defaults', fields: [backupField] }] },
 ];

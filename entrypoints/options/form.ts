@@ -98,7 +98,7 @@ export function renderField(f: Field, api: FormApi): Bound {
       const draw = (list: string[]) =>
         replaceChildren(chips, list.length ? list.map((k) =>
           h('span', { class: 'chip' }, k, h('button', { 'aria-label': `Remove ${k}`, onclick: () => void api.set(f.path, list.filter((x) => x !== k)) }, '×')),
-        ) : h('span', { class: 'faint' }, 'None'));
+        ) : h('span', { class: 'muted' }, 'None'));
       const add = () => {
         const v = input.value.trim();
         const list = (val(f.path) as string[]) ?? [];
@@ -121,10 +121,10 @@ export function renderField(f: Field, api: FormApi): Bound {
         replaceChildren(chips, list.length ? list.map((c) =>
           h('span', { class: 'chip', title: [c.handle, c.id].filter(Boolean).join(' · ') || 'Matched by name only' },
             c.id ? h('a', { href: `https://www.youtube.com/channel/${c.id}`, target: '_blank', style: { textDecoration: 'none' } }, c.name) : h('span', null, c.name),
-            !c.id ? h('span', { class: 'faint' }, '(name only)') : null,
+            !c.id ? h('span', { class: 'muted' }, '(name only)') : null,
             h('button', { 'aria-label': `Remove ${c.name}`, onclick: () => void api.set(f.path, list.filter((x) => x !== c)) }, '×'),
           ),
-        ) : h('span', { class: 'faint' }, 'None'));
+        ) : h('span', { class: 'muted' }, 'None'));
       const add = async () => {
         const v = input.value.trim();
         if (!v) return;
@@ -151,7 +151,7 @@ export function renderField(f: Field, api: FormApi): Bound {
       };
     }
     case 'categories': {
-      const grid = h('div', { class: 'cats' }, h('span', { class: 'faint' }, 'Loading…'));
+      const grid = h('div', { class: 'cats' }, h('span', { class: 'muted' }, 'Loading…'));
       let cats: { id: string; title: string }[] = [];
       const draw = (sel: string[]) => {
         if (!cats.length) return;

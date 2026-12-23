@@ -1,4 +1,4 @@
-// Draws the FOCUS icon (dark rounded square, white ring, red centre dot) as PNGs. No dependencies.
+// Draws the FOCUS icon (a tomato-red square with a white timer dial, one quarter used up) as PNGs. No dependencies.
 import { deflateSync } from 'node:zlib';
 import { writeFileSync, mkdirSync } from 'node:fs';
 
@@ -28,9 +28,9 @@ function shade(x, y) {
   const r = 0.22, q = Math.max(Math.abs(cx) - (0.5 - r), 0), p = Math.max(Math.abs(cy) - (0.5 - r), 0);
   if (Math.hypot(q, p) > r) return [0, 0, 0, 0];
   const d = Math.hypot(cx, cy);
-  if (d < 0.12) return [255, 64, 64, 255]; // centre dot
-  if (d > 0.24 && d < 0.33) return [245, 245, 245, 255]; // ring
-  return [24, 24, 30, 255];
+  // white dial with the first quarter (12 to 3 o'clock) gone
+  if (d < 0.33 && !(cx > 0.02 && cy < -0.02)) return [255, 255, 255, 255];
+  return [213, 50, 28, 255];
 }
 
 function png(size) {

@@ -20,8 +20,8 @@ export function screentimeReport(_api: FormApi): Bound {
       h('div', { class: 'st-hero' },
         h('div', null, h('div', { class: 'st-total' }, duration(sum.total)), h('div', { class: 'muted' }, `${RANGE_LABEL[range]}${avg}`)),
       ),
-      h('div', { class: 'card' }, timeChart(sum, 160)),
-      h('div', { class: 'card' }, siteList(sum)),
+      timeChart(sum, 180),
+      siteList(sum),
     );
   };
 

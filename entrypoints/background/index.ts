@@ -5,8 +5,9 @@ import type { Settings } from '../../lib/defaults';
 import { updateBadge } from './badge';
 import { resolveChannel } from './channels';
 import { branding, dislikes, sponsorSegments } from './community';
-import { getPomo, onPomoAlarm, POMO_ALARM, POMO_KEY, pomoAction, syncPomoDurations } from './pomodoro';
+import { getLog, getPomo, onPomoAlarm, POMO_ALARM, POMO_KEY, pomoAction, syncPomoDurations } from './pomodoro';
 import { domainTime, refresh, resetData, setIdleInterval, setupScreenTime, summary } from './screentime';
+import { enforceSiteLimits, siteStatus, snoozeSite } from './site-limits';
 import { listCategories, testKey, videoMeta } from './youtube-api';
 
 const TICK = 'tick';
@@ -19,6 +20,11 @@ async function syncPomoBadgeAlarm() {
   else await chrome.alarms.clear(POMO_BADGE);
 }
 
+async function afterChange() {
+  await updateBadge();
+  await enforceSiteLimits();
+}
+
 async function applyAdRules(s: Settings) {
   const on = s.enabled && s.ads.enabled && s.ads.network;
   await chrome.declarativeNetRequest.updateEnabledRulesets(on ? { enableRulesetIds: ['ads'] } : { disableRulesetIds: ['ads'] });
@@ -29,12 +35,12 @@ export default defineBackground(() => {
   chrome.alarms.onAlarm.addListener(async (alarm) => {
     if (alarm.name === POMO_ALARM) await onPomoAlarm();
     if (alarm.name === TICK) await refresh();
-    await updateBadge();
+    await afterChange();
   });
 
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === 'local' && changes[POMO_KEY]) {
-      void updateBadge();
+      void afterChange();
       void syncPomoBadgeAlarm();
     }
   });
@@ -46,7 +52,7 @@ export default defineBackground(() => {
     if (!prev || JSON.stringify(prev.pomodoro) !== JSON.stringify(s.pomodoro)) await syncPomoDurations();
     prev = s;
     await refresh();
-    await updateBadge();
+    await afterChange();
   });
 
   listen({
@@ -63,6 +69,9 @@ export default defineBackground(() => {
       await updateBadge();
       return s;
     },
+    'pomo:log': () => getLog(),
+    'site:status': (m) => siteStatus(m.host),
+    'site:snooze': (m) => snoozeSite(m.host),
     'yt:categories': (m) => listCategories(m.force),
     'yt:videos': (m) => videoMeta(m.ids),
     'yt:testKey': (m) => testKey(m.key),
@@ -85,7 +94,7 @@ export default defineBackground(() => {
     const s = await loadSettings();
     prev = s;
     await applyAdRules(s);
-    await setupScreenTime(() => void updateBadge());
+    await setupScreenTime(() => void afterChange());
     // Recover a Pomodoro alarm lost while Chrome was closed.
     const p = await getPomo();
     if (p.status === 'running' && p.endsAt <= Date.now()) await onPomoAlarm();

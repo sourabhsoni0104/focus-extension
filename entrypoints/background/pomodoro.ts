@@ -1,10 +1,24 @@
 // Pomodoro timer: state in storage, phase end via chrome.alarms, notifications.
 import { loadSettings } from '../../lib/settings';
+import { addEntry, type FocusEntry } from '../../lib/focus-log';
 import type { PomoState } from '../../lib/types';
 import { advance, initialState, pause, phaseMs, start } from './pomodoro-core';
 
 export const POMO_KEY = 'pomo';
 export const POMO_ALARM = 'pomo';
+
+const LOG_KEY = 'pomo_log';
+/** What the current session is for; typed in the popup. */
+export const TASK_KEY = 'pomo_task';
+
+export async function getLog(): Promise<FocusEntry[]> {
+  return ((await chrome.storage.local.get(LOG_KEY))[LOG_KEY] as FocusEntry[] | undefined) ?? [];
+}
+
+async function logSession(t: number, min: number) {
+  const task = ((await chrome.storage.local.get(TASK_KEY))[TASK_KEY] as string | undefined)?.trim();
+  await chrome.storage.local.set({ [LOG_KEY]: addEntry(await getLog(), task ? { t, min, task } : { t, min }) });
+}
 
 export async function getPomo(): Promise<PomoState> {
   const got = (await chrome.storage.local.get(POMO_KEY))[POMO_KEY] as PomoState | undefined;
@@ -47,6 +61,7 @@ export async function onPomoAlarm() {
   if (s.status !== 'running') return;
   const next = advance(s, settings.pomodoro, Date.now(), true);
   await save(next);
+  if (s.phase === 'work') await logSession(s.endsAt, settings.pomodoro.work);
   if (settings.pomodoro.notify) {
     const [title, body] = MESSAGES[next.phase];
     chrome.notifications.create(`pomo-${Date.now()}`, {

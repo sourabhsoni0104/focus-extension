@@ -1,0 +1,12 @@
+body { background: var(--tomato); color: #fff; }
+main { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 6vh 8vw; }
+h1 { font-size: clamp(44px, 9vw, 124px); line-height: .95; font-weight: 800; margin: 0 0 22px; overflow-wrap: anywhere; max-width: 12ch; }
+p { font-size: clamp(18px, 2vw, 25px); margin: 0 0 34px; max-width: 36ch; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { min-height: 52px; font-size: 18px; padding: 8px 22px; background: var(--tomato-deep); color: #fff; }
+.btn:hover { background: #7d1a0b; }
+.btn:disabled { opacity: 1; }
+.btn.primary { background: #fff; color: #241815; }
+.btn.primary:hover { background: #ffe5df; }
+:focus-visible { outline-color: #fff; }
+body.open { background: var(--leaf); }

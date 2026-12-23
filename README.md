@@ -1,6 +1,6 @@
 # FOCUS
 
-A Chromium extension that makes YouTube calm, plus a Pomodoro timer and per-site screen time.
+A Chromium extension that makes YouTube calm, plus a focus timer, screen time and daily limits for any website.
 
 ## Install (Chrome, Edge, Brave, Arc…)
 
@@ -42,10 +42,15 @@ hiding ad boxes, and dismissing the anti-adblock dialog. Each layer can be switc
 **Community**: SponsorBlock auto-skip (with Undo and progress-bar marks), Return YouTube
 Dislike counts, DeArrow titles/thumbnails, original (untranslated) titles.
 
-**Limits**: Deep Focus on a schedule or during Pomodoro sessions, a daily YouTube limit,
+**Website limits**: give any site a daily allowance, keep it always closed, or close it only in
+focus time. Every listed site closes during a focus session or your scheduled hours. "Open for 5
+minutes" makes you wait first. Limits are checked when you switch tabs and once a minute.
+
+**YouTube limits**: Deep Focus on a schedule or during Pomodoro sessions, a daily YouTube limit,
 and a countdown before you can loosen focus settings.
 
-**Pomodoro**: in the popup. Runs in the background, notifies at the end of each phase,
+**Focus timer**: always at the top of the popup, with a note of what you are working on.
+Finished sessions build a history with a calendar and streak in Settings → Focus timer. Runs in the background, notifies at the end of each phase,
 long break every N sessions. Badge turns red during focus, green during breaks.
 
 **Screen time**: time per website (active tab of the focused window; pauses when idle unless

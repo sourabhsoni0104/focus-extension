@@ -1,5 +1,7 @@
 // Settings shape, defaults and presets. Pure module: safe to import from any context (MAIN world included).
 
+import type { SiteLimit } from './site-limits';
+
 export interface ChannelRef {
   id?: string; // UC... channel id
   handle?: string; // @handle (lowercase, with @)
@@ -105,6 +107,7 @@ export interface Settings {
     scheduleStart: string; // HH:MM
     scheduleEnd: string;
     dailyMinutes: number; // 0 = off
+    sites: SiteLimit[];
     friction: boolean;
     frictionSeconds: number;
   };
@@ -206,6 +209,7 @@ export const DEFAULTS: Settings = {
     scheduleStart: '09:00',
     scheduleEnd: '17:00',
     dailyMinutes: 0,
+    sites: [],
     friction: true,
     frictionSeconds: 30,
   },

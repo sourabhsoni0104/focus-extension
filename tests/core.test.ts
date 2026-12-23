@@ -1,3 +1,6 @@
+import { addEntry, focusStats } from '../lib/focus-log';
+import { matchesQuery } from '../lib/search';
+import { blockReason, cleanHost, FOCUS_ONLY, limitFor } from '../lib/site-limits';
 import { describe, expect, it } from 'vitest';
 import { DEFAULTS, deepMerge, setPath, withDefaults, type Settings } from '../lib/defaults';
 import { effectiveSettings, inSchedule } from '../lib/effective';
@@ -241,5 +244,60 @@ describe('ads & misc', () => {
     expect(isLoosening('focus.homeMode', 'allowlist', 'normal')).toBe(true);
     expect(isLoosening('limits.dailyMinutes', 60, 90)).toBe(true);
     expect(isLoosening('player.defaultSpeed', 1, 2)).toBe(false);
+  });
+});
+
+describe('website limits', () => {
+  it('reads an address the way people type it', () => {
+    expect(cleanHost(' https://www.Reddit.com/r/all ')).toBe('reddit.com');
+    expect(cleanHost('news.ycombinator.com')).toBe('news.ycombinator.com');
+    expect(cleanHost('reddit')).toBeNull();
+    expect(cleanHost('two words.com')).toBeNull();
+    expect(cleanHost('chrome://settings')).toBeNull();
+  });
+  it('covers subdomains, and the most specific limit wins', () => {
+    const sites = [{ host: 'google.com', minutes: 10 }, { host: 'mail.google.com', minutes: 60 }];
+    expect(limitFor(sites, 'mail.google.com')?.minutes).toBe(60);
+    expect(limitFor(sites, 'maps.google.com')?.minutes).toBe(10);
+    expect(limitFor(sites, 'notgoogle.com')).toBeUndefined();
+  });
+  it('closes a site for the right reason', () => {
+    const at = (minutes: number, used: number, focus = false) => blockReason({ host: 'x.com', minutes }, used * 60000, focus);
+    expect(at(30, 29)).toBeNull();
+    expect(at(30, 30)).toBe('daily');
+    expect(at(30, 0, true)).toBe('focus');
+    expect(at(0, 0)).toBe('always');
+    expect(at(FOCUS_ONLY, 500)).toBeNull();
+    expect(at(FOCUS_ONLY, 0, true)).toBe('focus');
+  });
+  it('treats raising or removing a limit as loosening', () => {
+    const one = (minutes: number) => [{ host: 'x.com', minutes }];
+    expect(isLoosening('limits.sites', one(30), one(60))).toBe(true);
+    expect(isLoosening('limits.sites', one(30), one(FOCUS_ONLY))).toBe(true);
+    expect(isLoosening('limits.sites', one(30), [])).toBe(true);
+    expect(isLoosening('limits.sites', one(30), one(0))).toBe(false);
+    expect(isLoosening('limits.sites', [], one(30))).toBe(false);
+  });
+});
+
+describe('focus history', () => {
+  const day = (n: number) => new Date(2026, 2, 20 - n, 15).getTime();
+  it('counts today, the week and the streak', () => {
+    let log = addEntry([], { t: day(9), min: 25 });
+    for (const n of [2, 1, 0, 0]) log = addEntry(log, { t: day(n), min: 25 });
+    expect(focusStats(log, day(0))).toEqual({ todaySessions: 2, todayMinutes: 50, weekMinutes: 100, streak: 3 });
+  });
+  it('keeps the streak until a day is really missed, and drops very old entries', () => {
+    const log = [{ t: day(1), min: 25 }];
+    expect(focusStats(log, day(0)).streak).toBe(1);
+    expect(focusStats(log, day(-1)).streak).toBe(0);
+    expect(addEntry([{ t: day(500), min: 25 }], { t: day(0), min: 25 })).toHaveLength(1);
+  });
+});
+
+describe('settings search', () => {
+  it('matches the start of words in any order', () => {
+    expect(matchesQuery('Hide Shorts everywhere', 'short hid')).toBe(true);
+    expect(matchesQuery('Hide Shorts everywhere', 'horts')).toBe(false);
   });
 });

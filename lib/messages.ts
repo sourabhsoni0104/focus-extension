@@ -1,6 +1,7 @@
 // Typed messages between pages/content scripts and the background service worker.
 import type { ChannelRef, SbCategory } from './defaults';
-import type { Branding, PomoState, SbSegment, StRange, StSummary, VideoMeta } from './types';
+import type { FocusEntry } from './focus-log';
+import type { Branding, PomoState, SbSegment, SiteStatus, StRange, StSummary, VideoMeta } from './types';
 
 export interface MessageMap {
   'st:summary': { req: { range: StRange }; res: StSummary };
@@ -8,6 +9,9 @@ export interface MessageMap {
   'st:reset': { req: Record<string, never>; res: true };
   'pomo:get': { req: Record<string, never>; res: PomoState };
   'pomo:action': { req: { action: 'start' | 'pause' | 'reset' | 'skip' }; res: PomoState };
+  'pomo:log': { req: Record<string, never>; res: FocusEntry[] };
+  'site:status': { req: { host: string }; res: SiteStatus };
+  'site:snooze': { req: { host: string }; res: true };
   'yt:categories': { req: { force?: boolean }; res: { id: string; title: string }[] };
   'yt:videos': { req: { ids: string[] }; res: Record<string, VideoMeta> };
   'yt:testKey': { req: { key: string }; res: { ok: boolean; error?: string } };
